@@ -1,4 +1,4 @@
-import { publicProcedure, router } from "../trpc";
+import { protectedProcedure, router } from "../trpc";
 import { z } from "zod";
 import { generateObject, generateText } from "ai" // example imports from Vercel AI SDK
 
@@ -11,36 +11,36 @@ import { generateObject, generateText } from "ai" // example imports from Vercel
 // this is an example router file for AI-related endpoints, using the Vercel AI SDK
 export const aiRouter = router({
     // example usage of vercel ai sdk (generateText) to create a text summary endpoint
-    textSummary: publicProcedure
+    textSummary: protectedProcedure
         .input(z.object({ prompt: z.string().min(1) }))
         .mutation(async ({ input }) => {
             // use the generateText function to create a summary of the input text
             const { text }: { text: string } = await generateText({
                 model: "anthropic/claude-sonnet-4.5", // specify the model to use
-                input: `Summarize the following text:\n\n${input.prompt}`,
+                prompt: `Summarize the following text:\n\n${input.prompt}`,
             });
             return { summary: text };
         }
     ),
 
     // example usage of vercel ai sdk (generateObject) to create a structured data generation endpoint
-    generateProfile: publicProcedure
+    generateProfile: protectedProcedure
         .input(z.object({ name: z.string().min(1) }))
         .mutation(async ({ input }) => {
             // use the generateObject function to create a fake user profile by the model based on the input name
-            const profile: {
+            const { object }: { object: {
                 name: string;
                 age: number;
                 bio: string;
-            } = await generateObject({
+            } } = await generateObject({
                 model: "anthropic/claude-sonnet-4.5",
                 schema: z.object({
                     name: z.string(),
                     age: z.number(),
                     bio: z.string(),
                 }), // define the expected structure of the generated object
-                input: `Generate a user profile for a person named ${input.name}`,
+                prompt: `Generate a user profile for a person named ${input.name}`,
             });
-            return profile;
+            return object;
         }),
 })
