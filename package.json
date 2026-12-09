@@ -1,6 +1,6 @@
 {
   "name": "abdellah0l-stack",
-  "version": "1.0.9",
+  "version": "2.0.0",
   "description": "Scaffold a Next.js project with TypeScript, tRPC, Drizzle, Better-Auth, Arcjet, and Vercel AI SDK",
   "bin": {
     "abdellah0l-stack": "./bin/cli.js"
