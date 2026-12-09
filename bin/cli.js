@@ -41,6 +41,12 @@ async function main() {
     },
     {
       type: "confirm",
+      name: "workingWithTeam",
+      message: "Are you working with a team? (adds AI agent rules, PR template, CI and shared team docs)",
+      initial: true,
+    },
+    {
+      type: "confirm",
       name: "includeAI",
       message: "Include AI features (Vercel AI SDK)?",
       initial: true,
@@ -186,6 +192,34 @@ async function main() {
     }
   }
 
+  // Remove team collaboration files if not working with a team
+  if (!options.workingWithTeam) {
+    const teamPaths = [
+      path.join(targetDir, "AGENTS.md"),
+      path.join(targetDir, "CLAUDE.md"),
+      path.join(targetDir, ".github", "pull_request_template.md"),
+      path.join(targetDir, ".github", "workflows", "ci.yml"),
+      path.join(targetDir, "docs", "DECISIONS.md"),
+      path.join(targetDir, "docs", "progress"),
+    ];
+    for (const p of teamPaths) {
+      await fs.remove(p).catch(() => {});
+    }
+
+    // Drop now-empty folders, deepest first
+    const teamDirs = [
+      path.join(targetDir, ".github", "workflows"),
+      path.join(targetDir, ".github"),
+      path.join(targetDir, "docs", "progress"),
+      path.join(targetDir, "docs"),
+    ];
+    for (const dirPath of teamDirs) {
+      if (fs.existsSync(dirPath) && (await fs.readdir(dirPath)).length === 0) {
+        await fs.remove(dirPath).catch(() => {});
+      }
+    }
+  }
+
   // Success message
   console.log(chalk.green.bold("\n✅ Project created successfully!\n"));
   
@@ -200,6 +234,7 @@ async function main() {
   console.log(chalk.gray("   • Tailwind CSS"));
   if (options.includeAI) console.log(chalk.gray("   • Vercel AI SDK (Claude)"));
   if (options.includeUploadthing) console.log(chalk.gray("   • UploadThing (File Uploads)"));
+  if (options.workingWithTeam) console.log(chalk.gray("   • Team workflow (AGENTS.md, PR template, CI, docs/)"));
   
   console.log(chalk.white("\n📝 Next steps:\n"));
   console.log(chalk.cyan(`   cd ${projectName}`));
